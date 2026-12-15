@@ -1,0 +1,14 @@
+{
+  "name": "FreeDF",
+  "short_name": "FreeDF",
+  "description": "Every PDF tool, free and offline: merge, split, compress, convert, edit, sign, OCR, translate and more. Files never leave your phone.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#141212",
+  "theme_color": "#b23a2e",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}
