@@ -1,7 +1,7 @@
 /* FreeDF core: platform bridge, small UI helpers, files, saving and sharing, settings, recents, loaders. */
 "use strict";
 
-const APP_VERSION = "1.0";
+const APP_VERSION = "1.1";
 const IS_ANDROID = !!window.AndroidBridge;
 const IS_IOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
 const IS_STANDALONE = window.navigator.standalone === true || !!(window.matchMedia && matchMedia("(display-mode: standalone)").matches);
@@ -463,13 +463,19 @@ async function qpdfRun(args, inputBytes, opts) {
   opts = opts || {};
   await need("qpdf");
   let out = "", err = "";
-  const mod = await createQPDF({ locateFile: () => absURL("qpdf.wasm"), print: s => { out += s + "\n"; }, printErr: s => { err += s + "\n"; }, noInitialRun: true });
-  mod.FS.writeFile("/in.pdf", inputBytes);
-  let rc;
-  try { rc = mod.callMain(args.map(a => a === "IN" ? "/in.pdf" : a === "OUT" ? "/out.pdf" : a)); }
-  catch (e) { rc = e && typeof e.status === "number" ? e.status : 2; err += String(e && e.message || e); }
-  let bytes = null;
-  try { bytes = mod.FS.readFile("/out.pdf"); } catch (e) { bytes = null; }
+  // qpdf's messages may go to the console (bound when the module starts), so catch them there while it runs.
+  const keep = { error: console.error, warn: console.warn, log: console.log };
+  console.error = (...a) => { err += a.join(" ") + "\n"; };
+  console.warn = (...a) => { err += a.join(" ") + "\n"; };
+  console.log = (...a) => { out += a.join(" ") + "\n"; };
+  let rc, bytes = null;
+  try {
+    const mod = await createQPDF({ locateFile: () => absURL("qpdf.wasm"), print: s => { out += s + "\n"; }, printErr: s => { err += s + "\n"; }, noInitialRun: true });
+    mod.FS.writeFile("/in.pdf", inputBytes);
+    try { rc = mod.callMain(args.map(a => a === "IN" ? "/in.pdf" : a === "OUT" ? "/out.pdf" : a)); }
+    catch (e) { rc = e && typeof e.status === "number" ? e.status : 2; err += String(e && e.message || e); }
+    try { bytes = mod.FS.readFile("/out.pdf"); } catch (e) { bytes = null; }
+  } finally { console.error = keep.error; console.warn = keep.warn; console.log = keep.log; }
   return { rc, out, err, bytes };
 }
 
