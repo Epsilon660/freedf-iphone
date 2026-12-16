@@ -1,7 +1,7 @@
 /* FreeDF core: platform bridge, small UI helpers, files, saving and sharing, settings, recents, loaders. */
 "use strict";
 
-const APP_VERSION = "1.3";
+const APP_VERSION = "1.4";
 const IS_ANDROID = !!window.AndroidBridge;
 const IS_IOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
 const IS_STANDALONE = window.navigator.standalone === true || !!(window.matchMedia && matchMedia("(display-mode: standalone)").matches);
