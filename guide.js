@@ -50,7 +50,6 @@ const TIPS = {
     "Your last 20 results stay here, on this phone only.",
     "Tap one to view it, or use its button to save or share it again. Clear them in Settings."] },
   settings: { title: "Settings", points: [
-    "Choose light or dark mode.",
     "Clear recent files, saved signatures or language packs to free up space.",
     "Show tips again brings back these first-time tips."] }
 };

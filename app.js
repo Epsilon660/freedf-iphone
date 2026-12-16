@@ -309,7 +309,6 @@ function recentScreen() {
 
 /* ---------- Settings and about ---------- */
 function aboutScreen() {
-  const ctx = { opts: { theme: Settings.get("theme", "auto") } };
   const body = h("div", { class: "wrap" },
     h("div", { class: "card pad" }, h("div", { class: "flex", html: LOGO_SVG.replace('class="mark"', 'class="mark" style="width:52px;height:52px"') + '<div><b style="font-size:20px">FreeDF ' + APP_VERSION + '</b><div class="muted small">Every tool free. No accounts, no ads, no premium.</div></div>' }),
       h("p", { class: "small", style: { marginBottom: 0 } }, "Your files never leave this device. Everything, including OCR, conversions and translation, runs right here.")),
@@ -318,7 +317,6 @@ function aboutScreen() {
     h("div", { class: "btns" },
       h("button", { class: "btn small", onclick: () => App.show(() => guideScreen()) }, icon("help"), "How to use FreeDF"),
       h("button", { class: "btn small", onclick: () => { resetTips(); toast("Tips will show again"); } }, icon("info"), "Show tips again")),
-    optSeg(ctx, "theme", "Appearance", [["auto", "Automatic"], ["light", "Light"], ["dark", "Dark"]], v => { Settings.set("theme", v); applyTheme(); }),
     h("div", { class: "section" }, "Storage"),
     h("div", { class: "btns" },
       h("button", { class: "btn small", onclick: async () => { await Recents.clear(); toast("Recent files cleared"); } }, icon("trash"), "Clear recent files"),
