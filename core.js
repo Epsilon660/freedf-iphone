@@ -1,7 +1,7 @@
 /* FreeDF core: platform bridge, small UI helpers, files, saving and sharing, settings, recents, loaders. */
 "use strict";
 
-const APP_VERSION = "1.1";
+const APP_VERSION = "1.2";
 const IS_ANDROID = !!window.AndroidBridge;
 const IS_IOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
 const IS_STANDALONE = window.navigator.standalone === true || !!(window.matchMedia && matchMedia("(display-mode: standalone)").matches);
@@ -44,6 +44,7 @@ const ICONS = {
   search: "M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-3.6-3.6",
   clock: "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 7v5l3 2",
   info: "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 11v5M12 8h.01",
+  help: "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM9.6 9.2a2.5 2.5 0 1 1 3.4 2.3c-.6.3-1 .8-1 1.5v.5M12 17h.01",
   plus: "M12 5v14M5 12h14",
   minus: "M5 12h14",
   trash: "M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3",

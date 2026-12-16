@@ -50,6 +50,7 @@ function homeScreen() {
   const wrap = h("div");
   const bar = h("div", { class: "top" },
     h("div", { class: "brand", html: LOGO_SVG + '<div><b>FreeDF</b><span>Every PDF tool. Free, offline, private.</span></div>' }),
+    h("button", { class: "ib", "aria-label": "How to use FreeDF", onclick: () => App.show(() => guideScreen()) }, icon("help")),
     h("button", { class: "ib", "aria-label": "Recent files", onclick: () => App.show(() => recentScreen()) }, icon("clock")),
     h("button", { class: "ib", "aria-label": "Settings and about", onclick: () => App.show(() => aboutScreen()) }, icon("info")));
   const body = h("div", { class: "wrap" });
@@ -67,13 +68,11 @@ function homeScreen() {
     if (!list.children.length) list.append(h("div", { class: "empty" }, "No tool matches “" + q.value + "”."));
   };
   q.addEventListener("input", paint);
+  const banner = installBanner();
+  if (banner) body.append(banner);
   body.append(h("div", { class: "search" }, icon("search"), q));
-  if (IS_IOS && !IS_STANDALONE && !Settings.get("installHint", false)) {
-    body.append(h("div", { class: "note warn", style: { position: "relative" } },
-      h("b", null, "Install FreeDF on your iPhone"),
-      h("ol", { style: { margin: "6px 0 0", paddingLeft: "20px" } }, h("li", null, "Tap the Share button in Safari."), h("li", null, "Choose Add to Home Screen."), h("li", null, "Open FreeDF from your Home Screen. It then works offline.")),
-      h("button", { class: "ib", style: { position: "absolute", top: "2px", right: "2px", width: "36px", height: "36px" }, "aria-label": "Hide", onclick: e => { Settings.set("installHint", true); e.currentTarget.parentNode.remove(); } }, icon("close"))));
-  }
+  const tip = tipCard("home");
+  if (tip) body.append(tip);
   if (App.incoming.length) body.append(incomingCard());
   body.append(list);
   paint();
@@ -189,6 +188,8 @@ function toolScreen(ctx) {
     ready();
     if (tool.id === "html2pdf") optsBox.addEventListener("input", ready);
   };
+  const tip = tipCard(tool.cat);
+  if (tip) body.append(tip);
   body.append(h("div", { class: "flex mb" }, toolIcon(tool, true), h("p", { class: "intro grow", style: { margin: 0 } }, tool.desc)), filesBox, optsBox);
   wrap.append(topBar(tool.name), body, bar);
   ctx.refresh();
@@ -230,6 +231,8 @@ function resultScreen(ctx, res) {
   const tool = ctx.tool, outs = res.outs || [];
   const body = h("div", { class: "wrap" });
   body.append(h("div", { class: "done" }, h("div", { class: "ok" }, icon("check")), h("h2", null, "Done"), res.summary ? h("p", null, res.summary) : null));
+  const tip = tipCard("results");
+  if (tip) body.append(tip);
   if (res.stats) body.append(h("div", { class: "stat" }, res.stats.map(([v, l]) => h("div", null, h("b", null, v), h("span", null, l)))));
   if (res.view) body.append(h("div", { class: "mt" }, res.view));
   if (res.copyText) body.append(h("div", { class: "btns mt" }, h("button", { class: "btn small", onclick: async () => { try { await navigator.clipboard.writeText(res.copyText); toast("Copied"); } catch (e) { toast("Couldn't copy on this device."); } } }, icon("copy"), "Copy text")));
@@ -300,7 +303,8 @@ function recentScreen() {
     body.append(box, h("div", { class: "btns mt" }, h("button", { class: "btn danger", onclick: async () => { if (await confirmSheet("Clear recent files?", "This removes the copies kept in FreeDF. Files you saved elsewhere stay.", "Clear", true)) { await Recents.clear(); paint(); } } }, icon("trash"), "Clear all")));
   };
   paint();
-  return h("div", null, topBar("Recent files"), body);
+  const tip = tipCard("recent");
+  return h("div", null, topBar("Recent files"), tip ? h("div", { class: "wrap", style: { paddingBottom: 0 } }, tip) : null, body);
 }
 
 /* ---------- Settings and about ---------- */
@@ -309,6 +313,11 @@ function aboutScreen() {
   const body = h("div", { class: "wrap" },
     h("div", { class: "card pad" }, h("div", { class: "flex", html: LOGO_SVG.replace('class="mark"', 'class="mark" style="width:52px;height:52px"') + '<div><b style="font-size:20px">FreeDF ' + APP_VERSION + '</b><div class="muted small">Every tool free. No accounts, no ads, no premium.</div></div>' }),
       h("p", { class: "small", style: { marginBottom: 0 } }, "Your files never leave this device. Everything, including OCR, conversions and translation, runs right here.")),
+    tipCard("settings"),
+    h("div", { class: "section" }, "Help"),
+    h("div", { class: "btns" },
+      h("button", { class: "btn small", onclick: () => App.show(() => guideScreen()) }, icon("help"), "How to use FreeDF"),
+      h("button", { class: "btn small", onclick: () => { resetTips(); toast("Tips will show again"); } }, icon("info"), "Show tips again")),
     optSeg(ctx, "theme", "Appearance", [["auto", "Automatic"], ["light", "Light"], ["dark", "Dark"]], v => { Settings.set("theme", v); applyTheme(); }),
     h("div", { class: "section" }, "Storage"),
     h("div", { class: "btns" },
