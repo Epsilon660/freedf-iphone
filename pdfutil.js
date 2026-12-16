@@ -44,7 +44,7 @@ async function plainPdf(f, opts) {
       if (pw == null) throw new CancelledError();
       r = await qpdfRun(["--password=" + pw, "--decrypt", "IN", "OUT"], raw);
       if ((r.rc === 0 || r.rc === 3) && r.bytes) { f._plain = r.bytes; f._wasLocked = "user"; f._password = pw; return r.bytes; }
-      msg = /invalid password/i.test(r.err) ? "That password didn't work. Try again." : "Couldn't open it: " + (r.err.split("\n")[0] || "unknown problem");
+      msg = /invalid password/i.test(r.err) || !r.err.trim() ? "That password didn't work. Try again." : "Couldn't open it: " + r.err.split("\n").filter(Boolean)[0];
     }
     throw new Error("Too many wrong passwords.");
   } finally { if (wasBusy) $("#busy").classList.add("on"); }
