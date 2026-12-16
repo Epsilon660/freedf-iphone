@@ -51,7 +51,7 @@ const TIPS = {
     "Tap one to view it, or use its button to save or share it again. Clear them in Settings."] },
   settings: { title: "Settings", points: [
     "Clear recent files, saved signatures or language packs to free up space.",
-    "Show tips again brings back these first-time tips."] }
+    "Show tips again brings back these first-time tips. What's new lists the changes in each update."] }
 };
 const TIP_KEYS = Object.keys(TIPS);
 
@@ -127,4 +127,35 @@ function guideScreen() {
     h("li", null, "OCR reads English text only."))),
     h("div", { class: "btns mt" }, h("button", { class: "btn", onclick: () => { resetTips(); toast("Tips will show again"); } }, icon("info"), "Show tips again")));
   return h("div", null, topBar("How to use FreeDF"), body);
+}
+
+/* ---------- What's new ---------- */
+/* Newest first. Add an entry for every release: it pops up once, the first time the updated app opens. */
+const CHANGELOG = [
+  { v: "1.4", items: [
+    "Android: the FreeDF icon now follows your phone's themed icons when they are turned on.",
+    "This What's new note shows once after each update. Find it again in Settings."] },
+  { v: "1.3", items: ["FreeDF is always in dark mode."] },
+  { v: "1.2", items: ["New how-to guide (the ? button on the home screen).", "Tips the first time you open each tool group.", "Install steps for iPhone at the top of the home screen in Safari."] },
+  { v: "1.1", items: ["A wrong password now says \"That password didn't work\"."] }
+];
+function verNum(v) { return String(v || "0").split(".").map(Number).reduce((a, n, i) => a + n / Math.pow(1000, i), 0); }
+function whatsNewSheet(since) {
+  const list = CHANGELOG.filter(c => since == null || verNum(c.v) > verNum(since));
+  const body = h("div", { class: "whatsnew" },
+    list.map(c => h("div", null, h("b", null, "Version " + c.v), h("ul", { class: "guide" }, c.items.map(i => h("li", null, i))))),
+    h("button", { class: "btn primary block mt", onclick: () => closeSheet() }, "Got it"));
+  openSheet("What's new in FreeDF", body);
+}
+/* Shows What's new once after an update. A fresh install just records the version. */
+async function checkWhatsNew() {
+  const last = Settings.get("lastVersion", null);
+  if (last === APP_VERSION) return;
+  let used = last != null;
+  if (!used) {
+    try { for (let i = 0; i < localStorage.length; i++) if (/^freedf\./.test(localStorage.key(i))) { used = true; break; } } catch (e) { /* storage off */ }
+  }
+  if (!used) { try { used = (await Recents.list()).length > 0; } catch (e) { /* no recents */ } }
+  Settings.set("lastVersion", APP_VERSION);
+  if (used && verNum(APP_VERSION) > verNum(last || "0")) whatsNewSheet(last);
 }

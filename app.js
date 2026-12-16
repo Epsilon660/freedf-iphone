@@ -316,7 +316,8 @@ function aboutScreen() {
     h("div", { class: "section" }, "Help"),
     h("div", { class: "btns" },
       h("button", { class: "btn small", onclick: () => App.show(() => guideScreen()) }, icon("help"), "How to use FreeDF"),
-      h("button", { class: "btn small", onclick: () => { resetTips(); toast("Tips will show again"); } }, icon("info"), "Show tips again")),
+      h("button", { class: "btn small", onclick: () => { resetTips(); toast("Tips will show again"); } }, icon("info"), "Show tips again"),
+      h("button", { class: "btn small", onclick: () => whatsNewSheet(null) }, icon("check"), "What's new")),
     h("div", { class: "section" }, "Storage"),
     h("div", { class: "btns" },
       h("button", { class: "btn small", onclick: async () => { await Recents.clear(); toast("Recent files cleared"); } }, icon("trash"), "Clear recent files"),
@@ -348,6 +349,7 @@ window.onIncomingFiles = takeIncoming;
 /* ---------- Start ---------- */
 App.home();
 takeIncoming();
+checkWhatsNew();
 if ("serviceWorker" in navigator && !IS_ANDROID && location.protocol === "https:") {
   window.addEventListener("load", () => { navigator.serviceWorker.register("sw.js").catch(() => { /* offline copy unavailable */ }); });
 }
