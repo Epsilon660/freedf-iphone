@@ -1,7 +1,7 @@
 /* FreeDF core: platform bridge, small UI helpers, files, saving and sharing, settings, recents, loaders. */
 "use strict";
 
-const APP_VERSION = "1.2";
+const APP_VERSION = "1.3";
 const IS_ANDROID = !!window.AndroidBridge;
 const IS_IOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
 const IS_STANDALONE = window.navigator.standalone === true || !!(window.matchMedia && matchMedia("(display-mode: standalone)").matches);
@@ -138,18 +138,12 @@ const Settings = {
   get(k, d) { try { const v = localStorage.getItem("freedf." + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
   set(k, v) { try { localStorage.setItem("freedf." + k, JSON.stringify(v)); } catch (e) { /* storage off */ } }
 };
-function systemDark() {
-  if (IS_ANDROID) { try { return !!window.AndroidBridge.isDark(); } catch (e) { /* fall through */ } }
-  return !!(window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches);
-}
+/* FreeDF is always dark, whatever the phone's setting. */
 function applyTheme() {
-  const t = Settings.get("theme", "auto");
-  const dark = t === "dark" || (t === "auto" && systemDark());
-  document.documentElement.dataset.theme = dark ? "dark" : "light";
-  document.querySelectorAll('meta[name="theme-color"]').forEach(m => m.setAttribute("content", dark ? "#141212" : "#f4f3f1"));
+  document.documentElement.dataset.theme = "dark";
+  document.querySelectorAll('meta[name="theme-color"]').forEach(m => m.setAttribute("content", "#141212"));
 }
 applyTheme();
-if (window.matchMedia) { try { matchMedia("(prefers-color-scheme: dark)").addEventListener("change", applyTheme); } catch (e) { /* old */ } }
 
 /* ---------- Toast, busy, sheets ---------- */
 let toastT = 0;
